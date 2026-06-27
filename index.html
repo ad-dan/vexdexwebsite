@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VexDex — The Future of Decentralized Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ RESET & BASE ============ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-0: #050810;
+    --bg-1: #0A0E1A;
+    --bg-2: #0F1424;
+    --bg-3: #151B2E;
+    --surface: rgba(21, 27, 46, 0.6);
+    --surface-2: rgba(255, 255, 255, 0.03);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #FFFFFF;
+    --text-2: rgba(255, 255, 255, 0.7);
+    --text-3: rgba(255, 255, 255, 0.45);
+    --cyan: #00D9FF;
+    --cyan-2: #00A8CC;
+    --purple: #8B5CF6;
+    --magenta: #D946EF;
+    --green: #00FFA3;
+    --red: #FF4D6D;
+    --yellow: #FFD60A;
+    --gradient-1: linear-gradient(135deg, #00D9FF 0%, #8B5CF6 50%, #D946EF 100%);
+    --gradient-2: linear-gradient(135deg, #00FFA3 0%, #00D9FF 100%);
+    --gradient-3: linear-gradient(135deg, #8B5CF6 0%, #D946EF 100%);
+    --shadow-glow: 0 0 60px rgba(0, 217, 255, 0.15);
+    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-0);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--cyan); color: var(--bg-0); }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ============ ANIMATED BACKGROUND ============ */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(0, 217, 255, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 50% 80%, rgba(217, 70, 239, 0.08) 0%, transparent 40%),
+      var(--bg-0);
+  }
+  .grid-bg {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.4;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.5;
+    pointer-events: none; z-index: -1;
+  }
+  .orb-1 { top: -100px; left: -100px; width: 500px; height: 500px; background: var(--cyan); animation: float 20s ease-in-out infinite; }
+  .orb-2 { top: 40%; right: -150px; width: 600px; height: 600px; background: var(--purple); animation: float 25s ease-in-out infinite reverse; }
+  .orb-3 { bottom: -150px; left: 30%; width: 500px; height: 500px; background: var(--magenta); animation: float 30s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(100px, 50px) scale(1.1); }
+    66% { transform: translate(-50px, 100px) scale(0.9); }
+  }
+
+  /* ============ LAYOUT ============ */
+  .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 120px 0; position: relative; }
+
+  /* ============ NAVBAR ============ */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 16px 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(5, 8, 16, 0.6);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  .navbar.scrolled { background: rgba(5, 8, 16, 0.85); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gradient-1);
+    display: grid; place-items: center;
+    box-shadow: 0 0 24px rgba(0, 217, 255, 0.4);
+    position: relative; overflow: hidden;
+  }
+  .logo-mark::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gradient-1);
+    animation: rotate 4s linear infinite;
+  }
+  .logo-mark svg { position: relative; z-index: 1; width: 20px; height: 20px; }
+  @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-links a {
+    font-size: 14px; font-weight: 500; color: var(--text-2);
+    transition: color 0.2s; position: relative;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -6px; left: 0; right: 0;
+    height: 2px; background: var(--gradient-1);
+    transform: scaleX(0); transition: transform 0.3s;
+  }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px;
+    transition: all 0.25s ease; cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--gradient-1);
+    color: #fff;
+    box-shadow: 0 4px 24px rgba(0, 217, 255, 0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0, 217, 255, 0.5); }
+  .btn-ghost {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: var(--surface); border-color: var(--border-strong); }
+  .btn-lg { padding: 14px 28px; font-size: 15px; border-radius: 14px; }
+
+  /* ============ HERO ============ */
+  .hero { padding: 180px 0 100px; text-align: center; position: relative; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 100px;
+    background: rgba(0, 217, 255, 0.08);
+    border: 1px solid rgba(0, 217, 255, 0.2);
+    font-size: 13px; font-weight: 500; color: var(--cyan);
+    margin-bottom: 32px;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 12px var(--green); animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .gradient-text {
+    background: var(--gradient-1);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: gradient-shift 8s ease infinite;
+  }
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .hero p {
+    font-size: 19px; color: var(--text-2);
+    max-width: 640px; margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+  .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 80px; }
+
+  /* ============ STATS TICKER ============ */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    padding: 32px; border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .stat { text-align: left; }
+  .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); margin-bottom: 8px; font-weight: 500; }
+  .stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-family: 'JetBrains Mono', monospace; }
+  .stat-change { font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* ============ TRADING DASHBOARD MOCKUP ============ */
+  .dashboard-wrap {
+    margin-top: 100px;
+    position: relative;
+  }
+  .dashboard-glow {
+    position: absolute; inset: -20%; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(0, 217, 255, 0.15) 0%, transparent 60%);
+    filter: blur(40px);
+  }
+  .dashboard {
+    background: linear-gradient(180deg, rgba(15, 20, 36, 0.95) 0%, rgba(10, 14, 26, 0.95) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(0, 217, 255, 0.1);
+    backdrop-filter: blur(20px);
+  }
+  .dash-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.2);
+  }
+  .dash-controls { display: flex; gap: 8px; }
+  .dash-btn { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+  .dash-btn.active { background: var(--surface-2); color: var(--text); }
+  .dash-status { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-3); font-family: 'JetBrains Mono', monospace; }
+  .dash-body { display: grid; grid-template-columns: 240px 1fr 320px; min-height: 560px; }
+  .dash-sidebar, .dash-main, .dash-panel { padding: 20px; }
+  .dash-sidebar { border-right: 1px solid var(--border); background: rgba(0,0,0,0.15); }
+  .dash-panel { border-left: 1px solid var(--border); background: rgba(0,0,0,0.15); }
+  .sidebar-title, .panel-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text-3); font-weight: 600; margin-bottom: 16px;
+  }
+  .market-list { display: flex; flex-direction: column; gap: 4px; }
+  .market-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .market-item:hover, .market-item.active { background: var(--surface-2); }
+  .market-pair { display: flex; align-items: center; gap: 10px; }
+  .pair-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700;
+    background: var(--gradient-1);
+  }
+  .pair-icon.btc { background: linear-gradient(135deg, #F7931A, #FFB347); }
+  .pair-icon.eth { background: linear-gradient(135deg, #627EEA, #8FA1F0); }
+  .pair-icon.usdc { background: linear-gradient(135deg, #2775CA, #5BA0F2); }
+  .pair-icon.sol { background: linear-gradient(135deg, #9945FF, #14F195); }
+  .pair-icon.uni { background: linear-gradient(135deg, #FF007A, #FF4D9D); }
+  .pair-icon.link { background: linear-gradient(135deg, #2A5ADA, #5B8DEF); }
+  .pair-info { display: flex; flex-direction: column; }
+  .pair-symbol { font-size: 13px; font-weight: 600; }
+  .pair-name { font-size: 11px; color: var(--text-3); }
+  .market-price { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .market-change { font-size: 11px; font-weight: 600; margin-top: 2px; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+
+  /* Chart Area */
+  .chart-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .chart-pair { display: flex; align-items: center; gap: 12px; }
+  .chart-pair-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-1); display: grid; place-items: center; font-weight: 700; }
+  .chart-pair-name h3 { font-size: 18px; font-weight: 700; }
+  .chart-pair-name p { font-size: 12px; color: var(--text-3); }
+  .chart-price-block { text-align: right; }
+  .chart-price { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+  .chart-change-row { display: flex; align-items: center; gap: 16px; justify-content: flex-end; font-size: 13px; }
+  .chart-container {
+    width: 100%; height: 320px; position: relative;
+    border-radius: 12px;
+    background:
+      linear-gradient(180deg, rgba(0, 217, 255, 0.04) 0%, transparent 100%);
+    overflow: hidden;
+  }
+  .chart-container svg { width: 100%; height: 100%; display: block; }
+  .chart-grid-line { stroke: rgba(255,255,255,0.04); stroke-width: 1; }
+  .chart-axis-label { fill: var(--text-3); font-size: 10px; font-family: 'JetBrains Mono', monospace; }
+
+  /* Swap Panel */
+  .swap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .swap-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .swap-title { font-size: 13px; font-weight: 600; }
+  .settings-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); }
+  .swap-input-group {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .swap-input-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .swap-input-label { font-size: 11px; color: var(--text-3); margin-bottom: 6px; }
+  .swap-input {
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 28px; font-weight: 600;
+    width: 100%; font-family: 'JetBrains Mono', monospace;
+  }
+  .swap-token-select {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 100px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-weight: 600; font-size: 14px; white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .swap-token-select:hover { background: rgba(255,255,255,0.1); }
+  .token-icon { width: 22px; height: 22px; border-radius: 50%; background: var(--gradient-1); }
+  .swap-balance { font-size: 11px; color: var(--text-3); margin-top: 8px; display: flex; justify-content: space-between; }
+  .swap-divider {
+    display: flex; justify-content: center; margin: -4px 0;
+    position: relative; z-index: 2;
+  }
+  .swap-switch {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--bg-2); border: 3px solid var(--bg-1);
+    display: grid; place-items: center;
+    transition: transform 0.3s;
+  }
+  .swap-switch:hover { transform: rotate(180deg); }
+  .swap-route { margin: 16px 0; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.2); }
+  .swap-route-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+  .swap-route-row:last-child { margin-bottom: 0; }
+  .swap-route-row span:first-child { color: var(--text-3); }
+  .swap-btn {
+    width: 100%; padding: 16px; margin-top: 16px;
+    background: var(--gradient-1);
+    border-radius: 12px;
+    font-weight: 700; font-size: 15px;
+    color: #fff;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(0, 217, 255, 0.3);
+  }
+  .swap-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0, 217, 255, 0.5); }
+
+  /* Order Book */
+  .orderbook { margin-top: 24px; }
+  .orderbook-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; padding: 4px 12px;
+    font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    position: relative;
+  }
+  .orderbook-row.header { color: var(--text-3); margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .ob-bar { position: absolute; top: 0; bottom: 0; right: 0; z-index: 0; }
+  .ob-bar.bid { background: rgba(0, 255, 163, 0.08); }
+  .ob-bar.ask { background: rgba(255, 77, 109, 0.08); }
+  .orderbook-row > span { position: relative; z-index: 1; }
+  .ob-ask { color: var(--red); }
+  .ob-bid { color: var(--green); }
+  .orderbook-spread {
+    text-align: center; padding: 8px 0; margin: 8px 0;
+    font-size: 12px; color: var(--text-3);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .orderbook-spread strong { color: var(--cyan); }
+
+  /* ============ SECTION HEADERS ============ */
+  .section-header { text-align: center; max-width: 720px; margin: 0 auto 80px; }
+  .section-eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 600;
+    color: var(--cyan); text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 16px;
+  }
+  .section-header h2 {
+    font-size: clamp(36px, 5vw, 56px); font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 20px;
+  }
+  .section-header p { font-size: 18px; color: var(--text-2); }
+
+  /* ============ FEATURES GRID ============ */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .feature-card {
+    position: relative; padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: all 0.3s;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gradient-1);
+    opacity: 0; transition: opacity 0.3s;
+    z-index: 0;
+  }
+  .feature-card:hover { border-color: rgba(0, 217, 255, 0.3); transform: translateY(-4px); }
+  .feature-card > * { position: relative; z-index: 1; }
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(0, 217, 255, 0.1);
+    border: 1px solid rgba(0, 217, 255, 0.2);
+    display: grid; place-items: center;
+    margin-bottom: 20px;
+    color: var(--cyan);
+  }
+  .feature-card h3 { font-size: 19px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .feature-card p { color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
+
+  /* ============ TECH STACK ============ */
+  .tech-section { background: linear-gradient(180deg, transparent 0%, rgba(0, 217, 255, 0.02) 100%); }
+  .tech-categories {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .tech-category {
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+  }
+  .tech-category-header {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 20px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tech-cat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(0, 217, 255, 0.1);
+    color: var(--cyan);
+  }
+  .tech-cat-icon.purple { background: rgba(139, 92, 246, 0.1); color: var(--purple); }
+  .tech-cat-icon.green { background: rgba(0, 255, 163, 0.1); color: var(--green); }
+  .tech-category h3 { font-size: 18px; font-weight: 700; }
+  .tech-list { display: flex; flex-direction: column; gap: 10px; }
+  .tech-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--surface-2);
+    transition: all 0.2s;
+  }
+  .tech-item:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+  .tech-bullet {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    flex-shrink: 0;
+  }
+  .purple .tech-bullet { background: var(--purple); }
+  .green .tech-bullet { background: var(--green); }
+  .tech-item-name { font-weight: 500; font-size: 14.5px; }
+  .tech-item-tag { font-size: 11px; color: var(--text-3); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+
+  /* ============ HOW IT WORKS ============ */
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    position: relative;
+  }
+  .step-card {
+    padding: 32px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    text-align: center;
+    position: relative;
+    backdrop-filter: blur(20px);
+  }
+  .step-num {
+    position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--gradient-1);
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 14px;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.4);
+  }
+  .step-icon {
+    width: 56px; height: 56px; margin: 0 auto 20px;
+    border-radius: 16px;
+    background: rgba(0, 217, 255, 0.08);
+    border: 1px solid rgba(0, 217, 255, 0.15);
+    display: grid; place-items: center;
+    color: var(--cyan);
+  }
+  .step-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .step-card p { font-size: 14px; color: var(--text-2); line-height: 1.55; }
+
+  /* ============ SECURITY ============ */
+  .security-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    align-items: center;
+  }
+  .security-visual {
+    position: relative; padding: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    min-height: 480px;
+    display: grid; place-items: center;
+    overflow: hidden;
+  }
+  .shield-svg { width: 100%; max-width: 320px; height: auto; }
+  .security-list { display: flex; flex-direction: column; gap: 16px; }
+  .security-item {
+    display: flex; gap: 16px; padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(20px);
+    transition: all 0.2s;
+  }
+  .security-item:hover { border-color: rgba(0, 217, 255, 0.3); transform: translateX(4px); }
+  .security-check {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(0, 255, 163, 0.1); border: 1px solid rgba(0, 255, 163, 0.3);
+    display: grid; place-items: center; color: var(--green);
+  }
+  .security-item h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .security-item p { font-size: 13.5px; color: var(--text-2); }
+
+  /* ============ CTA ============ */
+  .cta-section { padding: 100px 0 140px; }
+  .cta-card {
+    position: relative; padding: 80px 40px;
+    background: linear-gradient(135deg, rgba(0, 217, 255, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 32px;
+    text-align: center;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+  }
+  .cta-card::before {
+    content: ''; position: absolute; inset: -2px;
+    background: var(--gradient-1);
+    border-radius: 32px; z-index: -1; opacity: 0.5;
+    filter: blur(40px);
+  }
+  .cta-card h2 {
+    font-size: clamp(36px, 5vw, 56px); font-weight: 800;
+    letter-spacing: -0.02em; margin-bottom: 20px;
+  }
+  .cta-card p { font-size: 18px; color: var(--text-2); max-width: 540px; margin: 0 auto 40px; }
+  .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* ============ FOOTER ============ */
+  footer { padding: 60px 0 40px; border-top: 1px solid var(--border); }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 40px;
+  }
+  .footer-brand p { color: var(--text-2); font-size: 14px; margin: 16px 0 24px; max-width: 320px; }
+  .footer-socials { display: flex; gap: 12px; }
+  .footer-social {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    transition: all 0.2s; color: var(--text-2);
+  }
+  .footer-social:hover { background: var(--surface); color: var(--cyan); border-color: rgba(0, 217, 255, 0.3); }
+  .footer-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text); margin-bottom: 16px; font-weight: 600; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col a { font-size: 14px; color: var(--text-2); transition: color 0.2s; }
+  .footer-col a:hover { color: var(--cyan); }
+  .footer-bottom {
+    padding-top: 32px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--text-3);
+  }
+  .footer-bottom .mono { color: var(--text-2); }
+
+  /* ============ ANIMATIONS ============ */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ============ WALLET MODAL ============ */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .modal-overlay.active { display: flex; opacity: 1; }
+  .modal {
+    background: linear-gradient(180deg, #151B2E 0%, #0F1424 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 32px;
+    width: 90%; max-width: 440px;
+    transform: scale(0.95);
+    transition: transform 0.3s;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+  }
+  .modal-overlay.active .modal { transform: scale(1); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .modal-title { font-size: 20px; font-weight: 700; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--surface-2); display: grid; place-items: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: var(--surface); }
+  .modal-desc { font-size: 14px; color: var(--text-2); margin-bottom: 24px; }
+  .wallet-options { display: flex; flex-direction: column; gap: 10px; }
+  .wallet-option {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    transition: all 0.2s; cursor: pointer;
+  }
+  .wallet-option:hover { background: var(--surface); border-color: rgba(0, 217, 255, 0.3); transform: translateX(4px); }
+  .wallet-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+  .wallet-info { flex: 1; }
+  .wallet-name { font-size: 14px; font-weight: 600; }
+  .wallet-desc { font-size: 12px; color: var(--text-3); }
+  .wallet-arrow { color: var(--text-3); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1024px) {
+    .dash-body { grid-template-columns: 1fr; }
+    .dash-sidebar, .dash-panel { border: none; border-bottom: 1px solid var(--border); }
+    .features-grid, .tech-categories { grid-template-columns: repeat(2, 1fr); }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    .security-grid { grid-template-columns: 1fr; gap: 40px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    section { padding: 80px 0; }
+    .nav-links { display: none; }
+    .features-grid, .tech-categories, .steps-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .hero { padding: 140px 0 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background Elements -->
+<div class="bg-mesh"></div>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/>
+          <path d="M12 22V12"/>
+          <path d="M4 7l8 5 8-5"/>
+        </svg>
+      </div>
+      <span>VexDex</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#tech">Technology</a>
+      <a href="#how">How it Works</a>
+      <a href="#security">Security</a>
+      <a href="#docs">Docs</a>
+    </div>
+    <button class="btn btn-primary" onclick="openWalletModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="14" rx="2"/>
+        <path d="M2 10h20"/>
+        <circle cx="17" cy="15" r="1.5" fill="currentColor"/>
+      </svg>
+      Connect Wallet
+    </button>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Live on Ethereum Mainnet
+    </div>
+    <h1>
+      Trade with <span class="gradient-text">Total Freedom</span><br>
+      Own Every Move
+    </h1>
+    <p>The next-generation decentralized exchange. Non-custodial, lightning-fast, and powered entirely by smart contracts. Your keys. Your crypto. Your rules.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-lg" onclick="openWalletModal()">
+        Launch App
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 5l7 7-7 7"/>
+        </svg>
+      </button>
+      <a href="https://github.com/ad-dan/vexdex" target="_blank" class="btn btn-ghost btn-lg">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+        </svg>
+        View GitHub
+      </a>
+    </div>
+
+    <!-- Stats Ticker -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total Value Locked</div>
+        <div class="stat-value">$<span id="tvl">847.2M</span></div>
+        <div class="stat-change up">▲ 12.4% (24h)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">24h Volume</div>
+        <div class="stat-value">$<span id="vol">2.41B</span></div>
+        <div class="stat-change up">▲ 8.7% (24h)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Active Pairs</div>
+        <div class="stat-value"><span id="pairs">1,247</span></div>
+        <div class="stat-change up">▲ 24 new</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Transactions</div>
+        <div class="stat-value"><span id="txs">14.8M</span></div>
+        <div class="stat-change up">▲ 100% uptime</div>
+      </div>
+    </div>
+
+    <!-- Trading Dashboard Mockup -->
+    <div class="dashboard-wrap reveal">
+      <div class="dashboard-glow"></div>
+      <div class="dashboard">
+        <!-- Dashboard Top Bar -->
+        <div class="dash-topbar">
+          <div class="dash-controls">
+            <button class="dash-btn active">Exchange</button>
+            <button class="dash-btn">Liquidity</button>
+            <button class="dash-btn">Stake</button>
+            <button class="dash-btn">Bridge</button>
+          </div>
+          <div class="dash-status">
+            <span><span class="pulse-dot" style="display:inline-block; vertical-align:middle"></span> Mainnet</span>
+            <span>Gas: <strong style="color:var(--green)">12 gwei</strong></span>
+            <span>Block: <strong style="color:var(--cyan)">19,847,231</strong></span>
+          </div>
+        </div>
+
+        <!-- Dashboard Body -->
+        <div class="dash-body">
+          <!-- Sidebar: Markets -->
+          <aside class="dash-sidebar">
+            <div class="sidebar-title">Markets</div>
+            <div class="market-list">
+              <div class="market-item active">
+                <div class="market-pair">
+                  <div class="pair-icon eth">Ξ</div>
+                  <div class="pair-info">
+                    <span class="pair-symbol">ETH/USDC</span>
+                    <span class="pair-name">Ethereum</span>
+                  </div>
+                </div>
+                <div class="market-price">
+                  <div>$3,847.21</div>
+                  <div class="market-change up">+4.27%</div>
+                </div>
+              </div>
+              <div class="market-item">
+                <div class="market-pair">
+                  <div class="pair-icon btc">₿</div>
+                  <div class="pair-info">
+                    <span class="pair-symbol">BTC/USDC</span>
+                    <span class="pair-name">Bitcoin</span>
+                  </div>
+                </div>
+                <div class="market-price">
+                  <div>$67,234.00</div>
+                  <div class="market-change up">+2.14%</div>
+                </div>
+              </div>
+              <div class="market-item">
+                <div class="market-pair">
+                  <div class="pair-icon sol">◎</div>
+                  <div class="pair-info">
+                    <span class="pair-symbol">SOL/USDC</span>
+                    <span class="pair-name">Solana</span>
+                  </div>
+                </div>
+                <div class="market-price">
+                  <div>$184.92</div>
+                  <div class="market-change down">-1.08%</div>
+                </div>
+              </div>
+              <div class="market-item">
+                <div class="market-pair">
+                  <div class="pair-icon uni">◈</div>
+                  <div class="pair-info">
+                    <span class="pair-symbol">UNI/ETH</span>
+                    <span class="pair-name">Uniswap</span>
+                  </div>
+                </div>
+                <div class="market-price">
+                  <div>0.00842</div>
+                  <div class="market-change up">+6.93%</div>
+                </div>
+              </div>
+              <div class="market-item">
+                <div class="market-pair">
+                  <div class="pair-icon link">⛓</div>
+                  <div class="pair-info">
+                    <span class="pair-symbol">LINK/ETH</span>
+                    <span class="pair-name">Chainlink</span>
+                  </div>
+                </div>
+                <div class="market-price">
+                  <div>0.00381</div>
+                  <div class="market-change up">+3.22%</div>
+                </div>
+              </div>
+              <div class="market-item">
+                <div class="market-pair">
+                  <div class="pair-icon usdc">$</div>
+                  <div class="pair-info">
+                    <span class="pair-symbol">USDC/ETH</span>
+                    <span class="pair-name">USD Coin</span>
+                  </div>
+                </div>
+                <div class="market-price">
+                  <div>0.000260</div>
+                  <div class="market-change up">+0.01%</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Chart Area -->
+          <main class="dash-main">
+            <div class="chart-header">
+              <div class="chart-pair">
+                <div class="chart-pair-icon eth">Ξ</div>
+                <div class="chart-pair-name">
+                  <h3>ETH / USDC</h3>
+                  <p>Ethereum • Ethereum Mainnet</p>
+                </div>
+              </div>
+              <div class="chart-price-block">
+                <div class="chart-price">$3,847.21</div>
+                <div class="chart-change-row">
+                  <span class="up">▲ $157.42 (+4.27%)</span>
+                  <span style="color:var(--text-3)">24h</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-controls" style="display:flex; gap:8px; margin-bottom:16px;">
+              <button class="dash-btn">1H</button>
+              <button class="dash-btn">4H</button>
+              <button class="dash-btn active">1D</button>
+              <button class="dash-btn">1W</button>
+              <button class="dash-btn">1M</button>
+              <button class="dash-btn" style="margin-left:auto;">Indicators</button>
+            </div>
+
+            <div class="chart-container">
+              <svg viewBox="0 0 800 320" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00D9FF" stop-opacity="0.3"/>
+                    <stop offset="100%" stop-color="#00D9FF" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8B5CF6"/>
+                    <stop offset="50%" stop-color="#00D9FF"/>
+                    <stop offset="100%" stop-color="#00FFA3"/>
+                  </linearGradient>
+                </defs>
+                <!-- Grid Lines -->
+                <line class="chart-grid-line" x1="0" y1="60" x2="800" y2="60"/>
+                <line class="chart-grid-line" x1="0" y1="130" x2="800" y2="130"/>
+                <line class="chart-grid-line" x1="0" y1="200" x2="800" y2="200"/>
+                <line class="chart-grid-line" x1="0" y1="270" x2="800" y2="270"/>
+                <!-- Y-axis labels -->
+                <text class="chart-axis-label" x="6" y="20">$4,200</text>
+                <text class="chart-axis-label" x="6" y="65">$3,950</text>
+                <text class="chart-axis-label" x="6" y="135">$3,700</text>
+                <text class="chart-axis-label" x="6" y="205">$3,450</text>
+                <text class="chart-axis-label" x="6" y="275">$3,200</text>
+                <!-- Area gradient -->
+                <path d="M 0,200 L 50,180 L 100,210 L 150,170 L 200,150 L 250,180 L 300,140 L 350,160 L 400,120 L 450,140 L 500,100 L 550,130 L 600,90 L 650,110 L 700,70 L 750,90 L 800,50 L 800,320 L 0,320 Z" fill="url(#chartGradient)"/>
+                <!-- Price Line -->
+                <path d="M 0,200 L 50,180 L 100,210 L 150,170 L 200,150 L 250,180 L 300,140 L 350,160 L 400,120 L 450,140 L 500,100 L 550,130 L 600,90 L 650,110 L 700,70 L 750,90 L 800,50"
+                      fill="none" stroke="url(#chartLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- X-axis labels -->
+                <text class="chart-axis-label" x="20" y="305">00:00</text>
+                <text class="chart-axis-label" x="180" y="305">06:00</text>
+                <text class="chart-axis-label" x="340" y="305">12:00</text>
+                <text class="chart-axis-label" x="500" y="305">18:00</text>
+                <text class="chart-axis-label" x="720" y="305">Now</text>
+                <!-- Current price indicator -->
+                <line x1="800" y1="0" x2="800" y2="320" stroke="#00D9FF" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+                <rect x="730" y="38" width="68" height="24" rx="4" fill="#00D9FF"/>
+                <text x="764" y="54" text-anchor="middle" fill="#0A0E1A" font-size="11" font-weight="700" font-family="JetBrains Mono">$3,847</text>
+              </svg>
+            </div>
+          </main>
+
+          <!-- Right Panel: Swap -->
+          <aside class="dash-panel">
+            <div class="swap-card">
+              <div class="swap-header">
+                <div class="swap-title">Swap</div>
+                <div class="settings-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- From -->
+              <div class="swap-input-group">
+                <div class="swap-input-label">From</div>
+                <div class="swap-input-row">
+                  <input type="text" class="swap-input" value="1.5" />
+                  <button class="swap-token-select">
+                    <div class="token-icon eth" style="background:linear-gradient(135deg,#627EEA,#8FA1F0)"></div>
+                    ETH
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                </div>
+                <div class="swap-balance"><span>Balance: 12.847 ETH</span><span>~$5,771.21</span></div>
+              </div>
+
+              <!-- Switch -->
+              <div class="swap-divider">
+                <button class="swap-switch">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 16V4M7 4l-4 4M7 4l4 4M17 8v12M17 20l-4-4M17 20l4-4"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- To -->
+              <div class="swap-input-group">
+                <div class="swap-input-label">To (estimated)</div>
+                <div class="swap-input-row">
+                  <input type="text" class="swap-input" value="5,762.41" readonly style="color:var(--cyan)"/>
+                  <button class="swap-token-select">
+                    <div class="token-icon usdc" style="background:linear-gradient(135deg,#2775CA,#5BA0F2)">$</div>
+                    USDC
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                </div>
+                <div class="swap-balance"><span>Balance: 4,201.18 USDC</span><span>~$4,201.18</span></div>
+              </div>
+
+              <!-- Route Info -->
+              <div class="swap-route">
+                <div class="swap-route-row"><span>Rate</span><span class="mono">1 ETH = 3,841.61 USDC</span></div>
+                <div class="swap-route-row"><span>Price Impact</span><span class="mono" style="color:var(--green)">&lt; 0.01%</span></div>
+                <div class="swap-route-row"><span>Network Fee</span><span class="mono">~$2.84</span></div>
+                <div class="swap-route-row"><span>Route</span><span class="mono">VexDex V2 → USDC Pool</span></div>
+                <div class="swap-route-row"><span>Min. Received</span><span class="mono" style="color:var(--cyan)">5,704.79 USDC</span></div>
+              </div>
+
+              <button class="swap-btn" onclick="openWalletModal()">Connect Wallet to Swap</button>
+            </div>
+
+            <!-- Order Book -->
+            <div class="orderbook">
+              <div class="sidebar-title">Order Book</div>
+              <div class="orderbook-row header">
+                <span>Price (USDC)</span>
+                <span style="text-align:right">Size (ETH)</span>
+                <span style="text-align:right">Total</span>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-ask">3,851.42</span>
+                <span style="text-align:right">2.847</span>
+                <span style="text-align:right">10,964.27</span>
+                <div class="ob-bar ask" style="width:32%"></div>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-ask">3,849.81</span>
+                <span style="text-align:right">1.204</span>
+                <span style="text-align:right">4,635.13</span>
+                <div class="ob-bar ask" style="width:18%"></div>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-ask">3,848.92</span>
+                <span style="text-align:right">0.872</span>
+                <span style="text-align:right">3,356.26</span>
+                <div class="ob-bar ask" style="width:12%"></div>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-ask">3,847.91</span>
+                <span style="text-align:right">0.541</span>
+                <span style="text-align:right">2,081.81</span>
+                <div class="ob-bar ask" style="width:8%"></div>
+              </div>
+              <div class="orderbook-spread">
+                Spread <strong>0.30</strong> • Last <strong>3,847.21</strong>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-bid">3,846.04</span>
+                <span style="text-align:right">1.847</span>
+                <span style="text-align:right">7,103.52</span>
+                <div class="ob-bar bid" style="width:24%"></div>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-bid">3,844.92</span>
+                <span style="text-align:right">2.314</span>
+                <span style="text-align:right">8,897.30</span>
+                <div class="ob-bar bid" style="width:30%"></div>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-bid">3,843.71</span>
+                <span style="text-align:right">1.092</span>
+                <span style="text-align:right">4,197.21</span>
+                <div class="ob-bar bid" style="width:14%"></div>
+              </div>
+              <div class="orderbook-row">
+                <span class="ob-bid">3,842.18</span>
+                <span style="text-align:right">0.728</span>
+                <span style="text-align:right">2,797.10</span>
+                <div class="ob-bar bid" style="width:10%"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">Core Capabilities</div>
+      <h2>Built for the <span class="gradient-text">DeFi Generation</span></h2>
+      <p>Every feature engineered to give you unmatched control, speed, and security over your digital assets.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/><path d="M12 22V12"/><path d="M4 7l8 5 8-5"/></svg>
+        </div>
+        <h3>Fully Decentralized</h3>
+        <p>Every trade executes on-chain via immutable smart contracts. No servers, no middlemen, no single point of failure.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Non-Custodial Security</h3>
+        <p>Your private keys never leave your wallet. Trade with confidence knowing only you control your assets.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Real-Time Market Data</h3>
+        <p>Lightning-fast price feeds, order book depth, and live charting powered by high-throughput RPC infrastructure.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M16 21l4-4-4-4"/><path d="M20 17H10"/></svg>
+        </div>
+        <h3>MetaMask Integration</h3>
+        <p>One-click authentication and transaction signing through the world's most trusted Ethereum wallet.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </div>
+        <h3>Automated Liquidity Pools</h3>
+        <p>Token swaps powered by constant-product AMM mechanics — deep liquidity, minimal slippage, instant execution.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>Modern Interface</h3>
+        <p>Responsive, accessible UI crafted with Next.js & TypeScript. Beautiful on every device, intuitive by design.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Stack Section -->
+<section id="tech" class="tech-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">Technology Stack</div>
+      <h2>Powered by <span class="gradient-text">Industry Leaders</span></h2>
+      <p>Battle-tested technologies that form the backbone of the world's most resilient DeFi protocols.</p>
+    </div>
+    <div class="tech-categories">
+      <div class="tech-category reveal">
+        <div class="tech-category-header">
+          <div class="tech-cat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/></svg>
+          </div>
+          <h3>Blockchain</h3>
+        </div>
+        <div class="tech-list">
+          <div class="tech-item"><span class="tech-bullet"></span><span class="tech-item-name">Solidity Smart Contracts</span><span class="tech-item-tag">^0.8.20</span></div>
+          <div class="tech-item"><span class="tech-bullet"></span><span class="tech-item-name">Ethereum Mainnet</span><span class="tech-item-tag">L1</span></div>
+          <div class="tech-item"><span class="tech-bullet"></span><span class="tech-item-name">Alchemy RPC</span><span class="tech-item-tag">Infra</span></div>
+          <div class="tech-item"><span class="tech-bullet"></span><span class="tech-item-name">OpenZeppelin</span><span class="tech-item-tag">Library</span></div>
+        </div>
+      </div>
+
+      <div class="tech-category reveal">
+        <div class="tech-category-header">
+          <div class="tech-cat-icon purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3>Frontend</h3>
+        </div>
+        <div class="tech-list">
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--purple)"></span><span class="tech-item-name">Next.js</span><span class="tech-item-tag">14.x</span></div>
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--purple)"></span><span class="tech-item-name">React</span><span class="tech-item-tag">18.x</span></div>
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--purple)"></span><span class="tech-item-name">TypeScript</span><span class="tech-item-tag">5.x</span></div>
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--purple)"></span><span class="tech-item-name">Ethers.js / Web3.js</span><span class="tech-item-tag">6.x</span></div>
+        </div>
+      </div>
+
+      <div class="tech-category green reveal">
+        <div class="tech-category-header">
+          <div class="tech-cat-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <h3>Backend</h3>
+        </div>
+        <div class="tech-list">
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--green)"></span><span class="tech-item-name">MongoDB</span><span class="tech-item-tag">Atlas</span></div>
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--green)"></span><span class="tech-item-name">Express.js</span><span class="tech-item-tag">REST API</span></div>
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--green)"></span><span class="tech-item-name">Node.js</span><span class="tech-item-tag">Runtime</span></div>
+          <div class="tech-item"><span class="tech-bullet" style="background:var(--green)"></span><span class="tech-item-name">Data Indexing</span><span class="tech-item-tag">Subgraph</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section id="how">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">Workflow</div>
+      <h2>Start Trading in <span class="gradient-text">Four Steps</span></h2>
+      <p>From wallet connection to on-chain settlement — VexDex makes decentralized trading feel effortless.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">1</div>
+        <div class="step-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        </div>
+        <h3>Connect Wallet</h3>
+        <p>Link MetaMask or any Web3 wallet in a single click. No accounts, no emails, no passwords.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">2</div>
+        <div class="step-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Pick a Pair</h3>
+        <p>Browse 1,200+ ERC-20 markets with deep liquidity and competitive pricing across all pairs.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">3</div>
+        <div class="step-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M16 21l4-4-4-4"/></svg>
+        </div>
+        <h3>Sign Transaction</h3>
+        <p>Confirm swap parameters in your wallet. Every detail is verifiable on-chain before signing.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">4</div>
+        <div class="step-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3>Receive Tokens</h3>
+        <p>Smart contracts settle instantly. Assets arrive in your wallet — fully yours, fully on-chain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Security Section -->
+<section id="security">
+  <div class="container">
+    <div class="security-grid">
+      <div class="security-visual reveal">
+        <svg class="shield-svg" viewBox="0 0 200 240" fill="none">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00D9FF"/>
+              <stop offset="100%" stop-color="#8B5CF6"/>
+            </linearGradient>
+            <linearGradient id="shieldInner" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(0,217,255,0.2)"/>
+              <stop offset="100%" stop-color="rgba(139,92,246,0.05)"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer glow rings -->
+          <circle cx="100" cy="110" r="95" stroke="url(#shieldGrad)" stroke-width="1" stroke-dasharray="4 6" opacity="0.4">
+            <animateTransform attributeName="transform" type="rotate" from="0 100 110" to="360 100 110" dur="20s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="100" cy="110" r="80" stroke="url(#shieldGrad)" stroke-width="1" opacity="0.6"/>
+          <!-- Shield body -->
+          <path d="M 100 30 L 170 60 L 170 130 Q 170 180 100 210 Q 30 180 30 130 L 30 60 Z" fill="url(#shieldInner)" stroke="url(#shieldGrad)" stroke-width="2"/>
+          <!-- Inner shield -->
+          <path d="M 100 50 L 155 72 L 155 128 Q 155 168 100 192 Q 45 168 45 128 L 45 72 Z" fill="rgba(0,217,255,0.05)" stroke="rgba(0,217,255,0.3)" stroke-width="1"/>
+          <!-- Lock icon -->
+          <g transform="translate(100, 110)">
+            <circle r="40" fill="url(#shieldGrad)" opacity="0.15"/>
+            <rect x="-15" y="-8" width="30" height="28" rx="4" fill="url(#shieldGrad)"/>
+            <path d="M -10 -8 L -10 -16 A 10 10 0 0 1 10 -16 L 10 -8" fill="none" stroke="url(#shieldGrad)" stroke-width="3"/>
+            <circle cx="0" cy="6" r="3" fill="#0A0E1A"/>
+            <line x1="0" y1="6" x2="0" y2="14" stroke="#0A0E1A" stroke-width="2"/>
+          </g>
+          <!-- Floating particles -->
+          <circle cx="50" cy="60" r="2" fill="#00D9FF" opacity="0.8">
+            <animate attributeName="cy" values="60;50;60" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="150" cy="80" r="2" fill="#8B5CF6" opacity="0.8">
+            <animate attributeName="cy" values="80;70;80" dur="4s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="60" cy="160" r="2" fill="#00FFA3" opacity="0.8">
+            <animate attributeName="cy" values="160;150;160" dur="3.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="140" cy="170" r="2" fill="#D946EF" opacity="0.8">
+            <animate attributeName="cy" values="170;160;170" dur="4.5s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+      <div>
+        <div class="section-header reveal" style="text-align:left; margin:0 0 40px;">
+          <div class="section-eyebrow">Security First</div>
+          <h2>Your Assets, <span class="gradient-text">Fortress-Grade</span> Protected</h2>
+          <p>Multiple layers of defense ensure your funds remain secure and your sovereignty stays intact.</p>
+        </div>
+        <div class="security-list">
+          <div class="security-item reveal">
+            <div class="security-check">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <h4>Non-Custodial Architecture</h4>
+              <p>Funds never leave your wallet. No central custody, no withdrawal holds.</p>
+            </div>
+          </div>
+          <div class="security-item reveal">
+            <div class="security-check">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <h4>Auditable On-Chain History</h4>
+              <p>Every transaction is permanently recorded and publicly verifiable on Ethereum.</p>
+            </div>
+          </div>
+          <div class="security-item reveal">
+            <div class="security-check">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <h4>Open-Source Smart Contracts</h4>
+              <p>All contract code is publicly available and built on audited OpenZeppelin libraries.</p>
+            </div>
+          </div>
+          <div class="security-item reveal">
+            <div class="security-check">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <h4>Wallet-Based Authentication</h4>
+              <p>Cryptographic signature verification — no passwords to steal, no accounts to hack.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card reveal">
+      <h2>Ready to Trade <span class="gradient-text">Without Limits?</span></h2>
+      <p>Join thousands of traders who have already discovered the future of decentralized finance. Connect your wallet and experience true financial sovereignty.</p>
+      <div class="cta-buttons">
+        <button class="btn btn-primary btn-lg" onclick="openWalletModal()">
+          Launch App
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <a href="#" class="btn btn-ghost btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Read Whitepaper
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/>
+              <path d="M12 22V12"/>
+              <path d="M4 7l8 5 8-5"/>
+            </svg>
+          </div>
+          <span>VexDex</span>
+        </div>
+        <p>The next-generation decentralized exchange. Trade, swap, and provide liquidity — all without giving up custody.</p>
+        <div class="footer-socials">
+          <a href="#" class="footer-social" aria-label="Twitter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="Discord">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="Telegram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.473-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Exchange</a></li>
+          <li><a href="#">Liquidity</a></li>
+          <li><a href="#">Yield Farming</a></li>
+          <li><a href="#">Bridge</a></li>
+          <li><a href="#">Analytics</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Developers</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Smart Contracts</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">Bug Bounty</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Whitepaper</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Brand Kit</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 VexDex Labs. All rights reserved.</span>
+      <span class="mono">Built on Ethereum • Powered by Smart Contracts</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Wallet Modal -->
+<div class="modal-overlay" id="walletModal" onclick="if(event.target===this) closeWalletModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Connect Wallet</div>
+      <button class="modal-close" onclick="closeWalletModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p class="modal-desc">Choose your preferred wallet to access VexDex. Your keys never leave your device.</p>
+    <div class="wallet-options">
+      <div class="wallet-option" onclick="connectWallet('MetaMask')">
+        <div class="wallet-icon" style="background:linear-gradient(135deg,#F6851B,#E2761B)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M22 4.5L13.5 2 4 7l2 11.5L12 22l6-3.5L22 4.5z"/></svg>
+        </div>
+        <div class="wallet-info">
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-desc">Most popular browser wallet</div>
+        </div>
+        <div class="wallet-arrow">›</div>
+      </div>
+      <div class="wallet-option" onclick="connectWallet('WalletConnect')">
+        <div class="wallet-icon" style="background:linear-gradient(135deg,#3B99FC,#1B6EF3)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M9 12l3-3 3 3-3 3-3-3z"/></svg>
+        </div>
+        <div class="wallet-info">
+          <div class="wallet-name">WalletConnect</div>
+          <div class="wallet-desc">Connect any mobile wallet</div>
+        </div>
+        <div class="wallet-arrow">›</div>
+      </div>
+      <div class="wallet-option" onclick="connectWallet('Coinbase')">
+        <div class="wallet-icon" style="background:linear-gradient(135deg,#1652F0,#0A4CD8)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10" fill="none" stroke="white" stroke-width="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+        </div>
+        <div class="wallet-info">
+          <div class="wallet-name">Coinbase Wallet</div>
+          <div class="wallet-desc">Self-custody by Coinbase</div>
+        </div>
+        <div class="wallet-arrow">›</div>
+      </div>
+      <div class="wallet-option" onclick="connectWallet('Ledger')">
+        <div class="wallet-icon" style="background:linear-gradient(135deg,#000,#333)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="4" y="6" width="16" height="12" rx="1" fill="none" stroke="white" stroke-width="2"/></svg>
+        </div>
+        <div class="wallet-info">
+          <div class="wallet-name">Ledger</div>
+          <div class="wallet-desc">Hardware wallet — maximum security</div>
+        </div>
+        <div class="wallet-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============ Navbar scroll effect ============
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 20) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+  });
+
+  // ============ Wallet Modal ============
+  function openWalletModal() {
+    document.getElementById('walletModal').classList.add('active');
+  }
+  function closeWalletModal() {
+    document.getElementById('walletModal').classList.remove('active');
+  }
+  function connectWallet(name) {
+    const btn = document.querySelector('.hero .btn-primary');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Connecting ${name}...`;
+    setTimeout(() => {
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 0x7F3a...8b2d`;
+      btn.style.background = 'linear-gradient(135deg, #00FFA3, #00D9FF)';
+      closeWalletModal();
+    }, 1200);
+  }
+
+  // ============ Live counter animation ============
+  function animateCounter(el, target, duration = 2000, suffix = '') {
+    const start = 0;
+    const startTime = performance.now();
+    const isFloat = target % 1 !== 0;
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = start + (target - start) * eased;
+      el.textContent = (isFloat ? current.toFixed(1) : Math.floor(current).toLocaleString()) + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  // ============ Reveal on scroll ============
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ============ Initial stats animation ============
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      animateCounter(document.getElementById('tvl'), 847.2, 2000);
+      animateCounter(document.getElementById('vol'), 2.41, 2000);
+      animateCounter(document.getElementById('pairs'), 1247, 1500);
+      animateCounter(document.getElementById('txs'), 14.8, 1800);
+    }, 400);
+  });
+
+  // ============ Live price ticker simulation ============
+  const marketPrices = document.querySelectorAll('.market-price > div:first-child');
+  setInterval(() => {
+    const priceEl = document.querySelector('.chart-price');
+    if (priceEl) {
+      const current = 3847.21;
+      const drift = (Math.random() - 0.5) * 4;
+      const next = (current + drift).toFixed(2);
+      priceEl.textContent = '$' + parseFloat(next).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }, 2500);
+
+  // ============ Market item click ============
+  document.querySelectorAll('.market-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.market-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // ============ Swap switch rotation ============
+  document.querySelector('.swap-switch')?.addEventListener('click', () => {
+    // Optional: add swap logic here
+  });
+
+  // ============ Close modal on Escape ============
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeWalletModal();
+  });
+</script>
+</body>
+</html>
